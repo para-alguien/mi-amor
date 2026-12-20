@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Para Camila</title>
+<meta name="claude:search" content="Página kawaii en 3D con un corazón sonriente que late, rota al arrastrarlo y suelta corazoncitos con mensajes de amor al tocarlo. Es una sorpresa romántica de Alen para su novia Camila, con colores pastel y burbujas flotantes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--bg1:#ffe3ef;--bg2:#e9ddff;--bg3:#d6f3ee;--ink:#7a2d57;--card:rgba(255,255,255,.78);--accent:#ff3f87;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3b1633;--bg2:#2a1f4d;--bg3:#173b45;--ink:#ffd6e8;--card:rgba(60,30,70,.8);--accent:#ff7bb0}}
+:root[data-theme="dark"]{--bg1:#3b1633;--bg2:#2a1f4d;--bg3:#173b45;--ink:#ffd6e8;--card:rgba(60,30,70,.8);--accent:#ff7bb0}
+html,body{height:100%;margin:0}
+body{font-family:'Fredoka','Trebuchet MS',sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-color:var(--bg2);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;pointer-events:none}
+h1{margin:0;font-size:clamp(2.6rem,10vw,4.6rem);font-weight:700;letter-spacing:.02em;color:var(--accent);text-shadow:0 3px 0 #fff8,0 8px 24px rgba(255,63,135,.35)}
+h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+h1 span:nth-child(2n){animation-delay:.25s}h1 span:nth-child(3n){animation-delay:.5s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+header p{margin:.2rem 0 0;font-size:1.05rem}
+#bubble{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);width:min(88vw,430px);box-sizing:border-box;padding:16px 22px;border-radius:28px;background:var(--card);backdrop-filter:blur(8px);box-shadow:0 10px 34px rgba(255,100,160,.3);text-align:center;font-size:1.2rem;line-height:1.4;pointer-events:none}
+#bubble.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
+#count{display:block;margin-top:6px;font-size:.9rem;opacity:.8}
+#sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#3a2a7a 0%,#1a1240 55%,#0a0820 100%);opacity:0;transition:opacity 2.5s;pointer-events:none}
+body.space #sky{opacity:1}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+body.space h1{color:#ffd1e6;text-shadow:0 0 24px rgba(255,150,200,.9)}
+body.space header p,body.space #bubble{color:#fff}
+body.space #bubble{background:rgba(30,20,70,.7)}
+[hidden]{display:none!important}
+#letter{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(40,10,50,.5);padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.paper{width:min(86vw,380px);box-sizing:border-box;background:#fff8fb;color:#7a2d57;padding:26px 24px 22px;border-radius:24px;text-align:center;box-shadow:0 18px 60px rgba(255,90,160,.45);animation:unfold .7s cubic-bezier(.3,1.4,.5,1)}
+.paper h2{margin:0 0 10px;font-size:1.5rem;color:#ff3f87}
+.paper p{margin:0 0 12px;font-size:1.15rem;line-height:1.65;white-space:pre-line}
+.paper small{display:block;margin-bottom:16px;font-size:1rem}
+.paper button{font:inherit;font-weight:600;color:#fff;background:#ff3f87;border:0;border-radius:999px;padding:10px 26px;cursor:pointer}
+.paper button:focus-visible{outline:3px solid #7a2d57;outline-offset:3px}
+@keyframes unfold{0%{transform:translateY(90px) scale(.2) rotate(-8deg);opacity:0}60%{transform:translateY(-8px) scale(1.04) rotate(2deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.paper{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 span{animation:none}#bubble.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="c" aria-label="Un corazón kawaii en 3D"></canvas>
+<div id="flash"></div>
+<header><h1 id="t" aria-label="Camila"></h1><p>una sorpresa de Alen 💕</p></header>
+<div id="bubble" role="status">Toca el corazón, Camila ✨<span id="count">Arrástralo para hacerlo girar</span></div>
+<div id="letter" hidden><div class="paper" role="dialog" aria-label="Carta de amor"><h2>Para Cami 💌</h2><p id="poem"></p><small>— Alen 💖</small><button id="close">Cerrar</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function title(s){var e=document.getElementById('t');e.setAttribute('aria-label',s);e.innerHTML=s.split('').map(function(c){return c===' '?' ':'<span aria-hidden="true">'+c+'</span>'}).join('')+' <span aria-hidden="true">♡</span>'}title('Camila');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, K=reduce?.3:1;
+var msgs=['Camila, eres mi persona favorita en todo el universo 🌎','Contigo hasta lo más normal se siente como magia ✨','Tu risa es mi sonido preferido 🎶','Cada día a tu lado es mi mejor día ☀️','Gracias por ser tan linda y tan tú 🌸','Si el amor se midiera en estrellas, te daría galaxias 🌌','Te amo hoy, mañana y todos los días que vengan 💞','Te amo, Camila. Siempre. — Alen 💖'];
+var renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+var scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xfff0f8,0xd9c8ff,1.05));
+var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,5,6);scene.add(dl);
+var pl=new THREE.PointLight(0xff9ccc,.9,30);pl.position.set(-4,-2,5);scene.add(pl);
+var s=new THREE.Shape();
+s.moveTo(.25,.25);s.bezierCurveTo(.25,.25,.2,0,0,0);s.bezierCurveTo(-.3,0,-.3,.35,-.3,.35);s.bezierCurveTo(-.3,.55,-.1,.77,.25,.95);s.bezierCurveTo(.6,.77,.8,.55,.8,.35);s.bezierCurveTo(.8,.35,.8,0,.5,0);s.bezierCurveTo(.35,0,.25,.25,.25,.25);
+var hg=new THREE.ExtrudeGeometry(s,{depth:.28,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:6,curveSegments:24});
+hg.center();
+function mat(c,o){return new THREE.MeshPhysicalMaterial({color:c,roughness:.28,clearcoat:1,clearcoatRoughness:.15,transparent:!!o,opacity:o||1})}
+var hero=new THREE.Group(), body=new THREE.Mesh(hg,mat(0xff6fa3)); body.scale.setScalar(3); hero.add(body);
+var dark=new THREE.MeshBasicMaterial({color:0x4a1b3c}), white=new THREE.MeshBasicMaterial({color:0xffffff});
+var eyes=[];
+[-.72,.72].forEach(function(x){var e=new THREE.Mesh(new THREE.SphereGeometry(.2,20,16),dark);e.scale.z=.4;e.position.set(x,.2,.7);var h=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),white);h.position.set(.06,.07,.7);e.add(h);hero.add(e);eyes.push(e)});
+var blushM=new THREE.MeshBasicMaterial({color:0xff2f78,transparent:true,opacity:.45});
+[-1.25,1.25].forEach(function(x){var b=new THREE.Mesh(new THREE.CircleGeometry(.28,24),blushM);b.scale.y=.6;b.position.set(x,-.15,.68);hero.add(b)});
+var mouth=new THREE.Mesh(new THREE.TorusGeometry(.17,.04,8,20,Math.PI),dark);mouth.rotation.z=Math.PI;mouth.position.set(0,-.2,.7);hero.add(mouth);
+scene.add(hero);
+var pastel=[0xff9ccc,0xc9b3ff,0xa8e8dc,0xffd6a5,0xfff0a8,0xffb3c9];
+var floaters=[],i,m;
+for(i=0;i<32;i++){m=new THREE.Mesh(hg,mat(pastel[i%6]));m.scale.setScalar(.12+Math.random()*.2);m.position.set((Math.random()-.5)*20,(Math.random()-.5)*14,-7+Math.random()*7);m.userData={v:.15+Math.random()*.3,r:Math.random()*2-1,p:Math.random()*6};floaters.push(m);scene.add(m)}
+for(i=0;i<16;i++){m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(0xffffff,.35));m.scale.setScalar(.12+Math.random()*.3);m.position.set((Math.random()-.5)*20,(Math.random()-.5)*14,-6+Math.random()*8);m.userData={v:.2+Math.random()*.3,r:0,p:Math.random()*6};floaters.push(m);scene.add(m)}
+var uni=new THREE.Group(),earth=new THREE.Group(),cats=new THREE.Group(),starM=new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:0});
+uni.visible=false;scene.add(uni);earth.position.set(0,1.2,-10);earth.scale.setScalar(.01);uni.add(earth);
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(4.2,48,32),mat(0x5ab4ff)));
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(4.6,32,24),new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.18,side:THREE.BackSide})));
+var landM=mat(0x7bdc8f),cloudM=mat(0xffffff,.85);
+for(i=0;i<9;i++){var d=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),r=.8+Math.random()*1.1,l=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),landM);l.position.copy(d).multiplyScalar(4.15);l.lookAt(0,0,0);l.scale.set(r,r*.8,.3);earth.add(l)}
+for(i=0;i<8;i++){var d2=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),c=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),cloudM);c.position.copy(d2).multiplyScalar(4.45);c.lookAt(0,0,0);c.scale.set(.6+Math.random()*.5,.35,.2);earth.add(c)}
+var sp=[];for(i=0;i<500;i++)sp.push((Math.random()-.5)*50,(Math.random()-.5)*34,-14-Math.random()*10);
+var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));var stars=new THREE.Points(sg,starM);uni.add(stars);
+var pinkM=mat(0xff9ec4),noseM=new THREE.MeshBasicMaterial({color:0xff7aa8});
+function cat(col,x){var side=x<0?-1:1,g=new THREE.Group(),m=mat(col),w=mat(0xffffff);g.position.x=x;
+var b=new THREE.Mesh(new THREE.SphereGeometry(.7,24,18),m);b.scale.set(1,1.1,.9);g.add(b);
+var bl=new THREE.Mesh(new THREE.SphereGeometry(.45,20,14),w);bl.scale.set(1,1.1,.5);bl.position.set(0,-.05,.4);g.add(bl);
+var h=new THREE.Group();h.position.set(-side*.08,1.0,.05);h.rotation.z=side*-.22;
+var hd=new THREE.Mesh(new THREE.SphereGeometry(.62,28,20),m);hd.scale.set(1.1,.95,.95);h.add(hd);
+[-1,1].forEach(function(e){var ear=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,4),m);ear.position.set(e*.42,.55,0);ear.rotation.z=-e*.35;h.add(ear);var ie=new THREE.Mesh(new THREE.ConeGeometry(.12,.22,4),pinkM);ie.position.set(e*.42,.52,.08);ie.rotation.z=-e*.35;h.add(ie);
+var ey=new THREE.Mesh(new THREE.TorusGeometry(.09,.026,6,12,Math.PI),dark);ey.position.set(e*.27,.05,.57);h.add(ey);
+var bk=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),blushM);bk.scale.set(1,.6,.3);bk.position.set(e*.44,-.13,.48);h.add(bk)});
+var ns=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),noseM);ns.position.set(0,-.03,.6);h.add(ns);g.add(h);
+var tl=new THREE.Mesh(new THREE.TorusGeometry(.45,.1,8,16,Math.PI*1.1),m);tl.position.set(side*.75,-.25,-.3);tl.scale.x=side;tl.rotation.z=-.3;g.add(tl);cats.add(g)}
+cat(0xfff1f6,-.8);cat(0xffc27a,.8);
+[[.35,.25,.66],[-.35,0,.62]].forEach(function(a){var arm=new THREE.Mesh(new THREE.SphereGeometry(.16,14,10),mat(0xfff7fa));arm.scale.x=4;arm.position.set(a[0],a[1],a[2]);cats.add(arm);[-1,1].forEach(function(e){var p=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),pinkM);p.position.set(a[0]+e*.64,a[1],a[2]);cats.add(p)})});
+cats.visible=false;cats.position.y=-1.6;uni.add(cats);
+var poems=['Camila, si el cielo supiera\ncuánto te quiero a ti,\nse pondría de estrellas entero\npara hablarte de mí.','Tu risa es mi canción favorita,\ntu abrazo, mi lugar.\nContigo a mi lado, Camila,\nsiempre tengo a dónde llegar.','Dos gatitos bajo las estrellas,\nun abrazo que no se acaba.\nAsí te quiero, Cami mía:\nsin prisa y con toda el alma.','Qué suerte la mía, Camila,\nde haberte encontrado un día.\nDesde entonces mi mundo entero\ntiene tu nombre y tu alegría.','Si me preguntan qué es el amor,\nles hablo de tu mirada,\nde tus mejillas sonrojadas\ny de tu mano en la mía, callada.','Te amo en lo grande, te amo en lo pequeño,\nte amo despierto y te amo en el sueño.\nCamila, mi mundo, mi cielo, mi hogar:\ncontigo, mi amor, quiero estar.'];
+var envG=new THREE.Group(),envs=[],paperM=mat(0xfff4f8),flapM=mat(0xffc2d9),sealM=mat(0xff4f8e),letter=document.getElementById('letter'),openedAt=0;
+var fs=new THREE.Shape();fs.moveTo(-.55,.35);fs.lineTo(.55,.35);fs.lineTo(0,-.05);fs.lineTo(-.55,.35);var fg=new THREE.ShapeGeometry(fs);
+for(i=0;i<9;i++){var eg=new THREE.Group();eg.add(new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.06),paperM));var fl=new THREE.Mesh(fg,flapM);fl.position.z=.04;eg.add(fl);var sl=new THREE.Mesh(hg,sealM);sl.scale.setScalar(.1);sl.position.set(0,-.03,.09);eg.add(sl);eg.scale.setScalar(1.3);eg.position.set(-6+Math.random()*12,-8+Math.random()*17,-4+Math.random()*2.5);eg.userData={v:.5+Math.random()*.5,p:Math.random()*6,poem:i%poems.length};envs.push(eg);envG.add(eg)}
+envG.visible=false;uni.add(envG);
+function openLetter(o){while(o&&o.userData.poem===undefined)o=o.parent;if(!o)return;document.getElementById('poem').textContent=poems[o.userData.poem];letter.hidden=false;openedAt=performance.now();var p=letter.firstElementChild;p.style.animation='none';void p.offsetWidth;p.style.animation=''}
+letter.addEventListener('click',function(e){if((e.target===letter||e.target.id==='close')&&performance.now()-openedAt>350)letter.hidden=true});
+function boom(){stage=2;hero.visible=false;burst(80,2.4);burst(40,1.2);var f=document.getElementById('flash');f.style.transition='none';f.style.opacity=1;void f.offsetWidth;f.style.transition='opacity 1.6s';f.style.opacity=0;document.body.classList.add('space');uni.visible=true;catT=0;title('Cami & Alen');document.querySelector('header p').textContent='para siempre 💖';var b=document.getElementById('bubble');b.firstChild.nodeValue='Cami y Alen, juntitos en todo el universo 🌌';document.getElementById('count').textContent='Toca las cartas 💌 y a los gatitos 🐾';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+var bursts=[],stage=0,explT=0,catT=0,catPop=0;
+function burst(cnt,spd,at){cnt=cnt||22;spd=spd||1;var P=at||hero.position;for(var k=0;k<cnt;k++){var b=new THREE.Mesh(hg,mat(pastel[k%6]));var sc=.14+Math.random()*.14;b.scale.setScalar(sc);b.position.copy(P);var a=Math.random()*6.28,sp=(3+Math.random()*4)*spd;b.userData={vx:Math.cos(a)*sp,vy:Math.sin(a)*sp+2,vz:Math.random()*4,life:1.7,sc:sc,r:Math.random()*8-4};bursts.push(b);scene.add(b)}}
+function size(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.position.set(0,.2,w/h<.8?15:11);cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+var ray=new THREE.Raycaster(),mv=new THREE.Vector2(),px=0,py=0,spinV=0,rotY=0,drag=false,sx=0,sy=0,lx=0,moved=0,pop=0,popT=0,n=0,sq=0;
+function setM(e){mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)}
+addEventListener('pointerdown',function(e){drag=true;sx=lx=e.clientX;sy=e.clientY;moved=0});
+addEventListener('pointermove',function(e){px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;if(drag){var dx=e.clientX-lx;lx=e.clientX;spinV=dx*.02;rotY+=dx*.01;moved+=Math.abs(dx)}});
+addEventListener('pointerup',function(e){drag=false;if(!letter.hidden)return;if(moved<8&&Math.abs(e.clientY-sy)<8){setM(e);ray.setFromCamera(mv,cam);if(stage===2){if(ray.intersectObject(cats,true).length){burst(16,.9,cats.position);catPop=1}else{var eh=ray.intersectObject(envG,true);if(eh.length)openLetter(eh[0].object)}}else if(stage===0&&ray.intersectObject(body).length)love()}});
+function love(){if(stage)return;pop=1;popT=0;sq=.7;burst();var b=document.getElementById('bubble');n++;b.firstChild.nodeValue=msgs[(n-1)%msgs.length];document.getElementById('count').textContent='Te amo × '+n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(n===8){stage=1;explT=0;document.getElementById('count').textContent='Algo viene… 💫'}}
+var clock=new THREE.Clock(),blink=0,nextBlink=2;
+function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(!drag){rotY+=spinV;spinV*=.94;if(Math.abs(spinV)<.004){var tgt=Math.round(rotY/6.2832)*6.2832;rotY+=(tgt-rotY)*.06}}
+ hero.rotation.y=rotY+px*.35;hero.rotation.x=py*.25;
+ hero.position.y=Math.sin(t*1.5*K)*.18*K;
+ popT+=dt;pop=Math.max(0,pop-dt*1.3);sq=Math.max(0,sq-dt*1.2);
+ var beat=1+.035*Math.pow(Math.max(0,Math.sin(t*3.2*K)),6)+.18*pop*Math.sin(popT*18)*Math.exp(-popT*2.2);
+ hero.scale.set(beat*(1+.08*sq),beat*(1-.08*sq),beat);
+ if(stage===1){explT+=dt;var k2=Math.min(1,explT/2.4);hero.position.x=(Math.random()-.5)*.35*k2;hero.rotation.z=(Math.random()-.5)*.2*k2;hero.scale.multiplyScalar(1+k2*.4);if(explT>2.4)boom()}
+ nextBlink-=dt;if(nextBlink<0){blink=.14;nextBlink=2+Math.random()*3}
+ blink=Math.max(0,blink-dt);var squint=pop>.2||blink>0?.15:1;
+ eyes.forEach(function(e){e.scale.y+=(squint-e.scale.y)*.35});
+ mouth.scale.y=1+pop*.9;
+ floaters.forEach(function(f){var u=f.userData;f.position.y+=u.v*dt*K;f.position.x+=Math.sin(t*.6+u.p)*.004*K;f.rotation.y+=u.r*dt*K;f.rotation.z=Math.sin(t+u.p)*.3;if(f.position.y>8)f.position.y=-8});
+ for(var j=bursts.length-1;j>=0;j--){var b=bursts[j],u=b.userData;u.life-=dt;u.vy-=7*dt;b.position.x+=u.vx*dt;b.position.y+=u.vy*dt;b.position.z+=u.vz*dt;b.rotation.y+=u.r*dt;b.rotation.z+=u.r*dt*.5;b.scale.setScalar(Math.max(.001,u.sc*Math.min(1,u.life*1.5)));if(u.life<=0){scene.remove(b);b.material.dispose();bursts.splice(j,1)}}
+ if(stage===2){catT+=dt;var ce=Math.min(1,Math.max(0,(catT-.8)/1.3)),x1=ce-1,es=1+2.70158*x1*x1*x1+1.70158*x1*x1;cats.visible=ce>0;catPop=Math.max(0,catPop-dt*1.5);cats.scale.setScalar(1.5*es*(1+.07*catPop*Math.sin(catPop*14)));cats.position.y=-1.6+Math.sin(t*2*K)*.07*K;cats.rotation.y=px*.3;earth.scale.setScalar(.01+Math.min(1,catT/2.2)*.99);earth.rotation.y+=dt*.12*K;starM.opacity=Math.min(1,catT/2);stars.rotation.z+=dt*.01*K;var es2=Math.min(1,Math.max(0,(catT-1.5)/1.2));envG.visible=es2>0;envG.scale.setScalar(Math.max(.001,es2));envs.forEach(function(g){var u=g.userData;g.position.y-=u.v*dt*K;if(g.position.y<-8){g.position.y=9;g.position.x=-6+Math.random()*12}g.position.x+=Math.sin(t+u.p)*.004*K;g.rotation.z=Math.sin(t*.8+u.p)*.35;g.rotation.y=Math.sin(t*.6+u.p)*.5})}
+ renderer.render(scene,cam)}
+loop();
+</script>
+</body>
+</html>
